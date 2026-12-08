@@ -1,0 +1,20 @@
+[Unit]
+Description=LinkSteady redundant UDP/TUN relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/etc/link-steady
+ExecStartPre=/opt/link-steady/network.sh up
+ExecStart=/opt/link-steady/link-steady-server -server -listen :51880 -key /etc/link-steady/linksteady.key
+ExecStopPost=/opt/link-steady/network.sh down
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_NET_ADMIN
+ProtectHome=yes
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

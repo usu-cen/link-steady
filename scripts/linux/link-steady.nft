@@ -1,0 +1,19 @@
+table inet link_steady {
+ chain input {
+  type filter hook input priority filter; policy accept;
+  iifname "tun-linksteady" drop
+ }
+ chain forward {
+  type filter hook forward priority filter; policy accept;
+  iifname "tun-linksteady" ip saddr != 10.99.0.2 drop
+  iifname "tun-linksteady" ip daddr { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4, 240.0.0.0/4 } drop
+  iifname "tun-linksteady" oifname != "__WAN_IF__" drop
+  oifname "tun-linksteady" ct state != { established, related } drop
+  iifname "tun-linksteady" tcp flags & (syn|rst) == syn tcp option maxseg size > 1320 tcp option maxseg size set 1320
+  oifname "tun-linksteady" tcp flags & (syn|rst) == syn tcp option maxseg size > 1320 tcp option maxseg size set rt mtu
+ }
+ chain post {
+  type nat hook postrouting priority srcnat; policy accept;
+  iifname "tun-linksteady" oifname "__WAN_IF__" ip saddr 10.99.0.2 masquerade
+ }
+}

@@ -1,0 +1,5 @@
+# One IPv4 CIDR per line.
+# Copy this file to routes.txt and add destination prefixes that should use the redundant tunnel.
+# Examples (RFC 5737 documentation ranges — replace with your real target servers):
+# 198.51.100.10/32
+# 203.0.113.0/24

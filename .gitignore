@@ -1,0 +1,21 @@
+# Build artifacts & binaries
+*.exe
+*.dll
+*.bak
+*.syso
+link-steady-server
+link-steady-client
+link-steady-desktop
+
+# Local runtime configs, keys & logs
+client.json
+routes.txt
+*.key
+*.log
+*.tmp
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

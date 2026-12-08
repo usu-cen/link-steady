@@ -1,0 +1,12 @@
+{
+    "remote": "YOUR_RELAY_IP:51880",
+    "wifi": "Wi-Fi",
+    "usb": "",
+    "stagger_ms": 20,
+    "dup_count": 2,
+    "auto_learn": true,
+    "auto_apply_mode": "immediate",
+    "quiet_seconds": 45,
+    "target_process_regex": "^(your-realtime-app)$",
+    "conflict_adapters": []
+}
