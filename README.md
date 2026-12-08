@@ -1,6 +1,6 @@
-# LinkSteady
+# 📡 LinkSteady
 
-[中文文档](README_CN.md)
+[🇨🇳 中文文档](README_CN.md)
 
 **LinkSteady** is a lightweight, low-latency redundant UDP/TUN tunnel designed to stabilize real-time IPv4 traffic over unstable wireless (Wi-Fi) or cellular networks.
 
@@ -8,18 +8,32 @@ By duplicating packets either **across two physical network interfaces simultane
 
 ---
 
-## Key Features
+## 🖥️ Desktop Workbench Preview
 
-- **Dual-Path Simultaneous Replication**: When both primary and optional secondary adapters (including hot-pluggable iPhone USB tethering via `@iphone`) are active, each inner IPv4 packet is sent concurrently over both paths.
-- **Single-Path Staggered Redundancy**: When only one link is active, packets can be sent in 1–3 staggered copies (`5–50 ms` spacing) using a Windows high-resolution waitable timer, recovering from brief wireless bursts without switching networks. Redundancy parameters sync automatically to the relay for return traffic.
-- **Zero Duplicate Delivery to Applications**: Both client and relay maintain a 4096-sequence sliding bitmap window (`window.admit`) to deliver only the first arriving copy to the TUN interface and drop late duplicates.
-- **Authenticated Encryption**: Uses a 32-byte pre-shared key (PSK) with per-session derived **ChaCha20-Poly1305** AEAD keys and per-copy **HMAC-SHA256** authentication tags.
-- **Selective IPv4 Routing & Optional Auto-Discovery**: Routes only configured CIDRs (`routes.txt`) through the `LinkSteady` TUN interface rather than capturing all system traffic. On Windows, an optional WFP Event 5156 watcher discovers outbound UDP destination `/24` prefixes for specified processes while filtering out short-burst probing/ping storms (≥ 3 prefixes on the same port or ≥ 5 prefixes per process within 4 seconds).
-- **Local Desktop Workbench**: Standalone Windows GUI dashboard (`desktop/`) bound strictly to `127.0.0.1` with per-launch random Bearer tokens, displaying RTT, jitter, deduplication/rescue rates, Wi-Fi signal quality, route management, and runtime events.
+> *The screenshots below are rendered from the built-in Windows desktop workbench (`desktop/ui`) using sanitized mock telemetry and RFC 5737 documentation IP ranges.*
+
+### Real-Time Link Monitor & Event Stream
+
+![LinkSteady Monitor Workbench](docs/assets/workbench-monitor.png)
+
+### Link Parameters & Automatic Route Discovery Settings
+
+![LinkSteady Settings Dialog](docs/assets/workbench-settings.png)
 
 ---
 
-## Architecture
+## ✨ Key Features
+
+- 🔀 **Dual-Path Simultaneous Replication**: When both primary and optional secondary adapters (including hot-pluggable iPhone USB tethering via `@iphone`) are active, each inner IPv4 packet is sent concurrently over both paths.
+- ⏱️ **Single-Path Staggered Redundancy**: When only one link is active, packets can be sent in 1–3 staggered copies (`5–50 ms` spacing) using a Windows high-resolution waitable timer, recovering from brief wireless bursts without switching networks. Redundancy parameters sync automatically to the relay for return traffic.
+- 🧹 **Zero Duplicate Delivery to Applications**: Both client and relay maintain a 4096-sequence sliding bitmap window (`window.admit`) to deliver only the first arriving copy to the TUN interface and drop late duplicates.
+- 🔐 **Authenticated Encryption**: Uses a 32-byte pre-shared key (PSK) with per-session derived **ChaCha20-Poly1305** AEAD keys and per-copy **HMAC-SHA256** authentication tags.
+- 🧭 **Selective IPv4 Routing & Optional Auto-Discovery**: Routes only configured CIDRs (`routes.txt`) through the `LinkSteady` TUN interface rather than capturing all system traffic. On Windows, an optional WFP Event 5156 watcher discovers outbound UDP destination `/24` prefixes for specified processes while filtering out short-burst probing/ping storms (≥ 3 prefixes on the same port or ≥ 5 prefixes per process within 4 seconds).
+- 📊 **Local Desktop Workbench**: Standalone Windows GUI dashboard (`desktop/`) bound strictly to `127.0.0.1` with per-launch random Bearer tokens, displaying RTT, P95, jitter, deduplication/rescue rates, Wi-Fi signal quality, route management, and runtime events.
+
+---
+
+## 🏗️ Architecture
 
 ```text
 +-----------------------------------+           Encrypted UDP (Dual-path or Staggered)           +----------------------------------+
@@ -36,7 +50,7 @@ By duplicating packets either **across two physical network interfaces simultane
 
 ---
 
-## Repository Layout
+## 📂 Repository Layout
 
 ```text
 link-steady/
@@ -45,6 +59,7 @@ link-steady/
 ├── device_windows.go          # Windows Wintun adapter & multi-NIC socket binding
 ├── device_linux.go            # Linux /dev/net/tun backend
 ├── desktop/                   # Windows local monitoring workbench (Go + embedded web UI)
+├── docs/assets/               # Desktop workbench preview screenshots
 ├── scripts/
 │   ├── windows/               # Route policy, startup, WFP auto-discovery, cleanup, verification
 │   └── linux/                 # systemd unit, TUN + nftables setup, controlled loss test script
@@ -54,9 +69,9 @@ link-steady/
 
 ---
 
-## Quick Start
+## 🚀 Quick Start
 
-### 1. Build Binaries (Go 1.22+)
+### 1. 🛠️ Build Binaries (Go 1.22+)
 
 ```bash
 # Run tests
@@ -71,7 +86,7 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o l
 (cd desktop && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -H=windowsgui" -o ../link-steady-desktop.exe .)
 ```
 
-### 2. Generate a Pre-Shared Key (32-Byte Hex)
+### 2. 🔑 Generate a Pre-Shared Key (32-Byte Hex)
 
 ```bash
 openssl rand -hex 32
@@ -81,7 +96,7 @@ Save the generated 64-character hex string on both sides (keep permissions restr
 - **Linux relay**: `/etc/link-steady/linksteady.key` (`chmod 600`)
 - **Windows client**: `%LOCALAPPDATA%\LinkSteady\linksteady.key`
 
-### 3. Deploy Linux Relay Server
+### 3. 🐧 Deploy Linux Relay Server
 
 Requires a Linux host with a reachable public IPv4 UDP port (default `51880`), `/dev/net/tun`, `iproute2`, and `nftables`.
 
@@ -103,9 +118,9 @@ sudo systemctl enable --now link-steady
 sudo systemctl status link-steady
 ```
 
-> Make sure your cloud firewall / security group allows inbound **UDP 51880** (or your custom `-listen` port). `network.sh` auto-detects the default IPv4 outbound interface (`WAN_IF` can override it).
+> 💡 Make sure your cloud firewall / security group allows inbound **UDP 51880** (or your custom `-listen` port). `network.sh` auto-detects the default IPv4 outbound interface (`WAN_IF` can override it).
 
-### 4. Configure & Run Windows Client
+### 4. 🪟 Configure & Run Windows Client
 
 1. Download the official **Wintun** driver archive from [https://www.wintun.net/](https://www.wintun.net/) and place the `amd64` `wintun.dll` next to `link-steady-client.exe`.
 2. Copy the templates in the project root:
@@ -128,7 +143,7 @@ If a crash leaves stale routes or the virtual adapter behind, run `scripts\windo
 
 ---
 
-## Controlled Packet-Loss Validation
+## 🧪 Controlled Packet-Loss Validation
 
 To verify redundancy recovery under artificial packet loss:
 
@@ -149,7 +164,7 @@ To verify redundancy recovery under artificial packet loss:
 
 ---
 
-## Security & Limitations
+## 🛡️ Security & Limitations
 
 - **Single Active Session per Relay Instance**: One server process serves one active client session (`10.99.0.2`). Run separate instances on distinct ports/TUN subnets if serving multiple clients.
 - **System-Wide Route Granularity**: Windows routes apply to destination IPv4 prefixes across all processes, not per-socket. Keep `routes.txt` focused on the target subnets you want stabilized.
@@ -158,7 +173,7 @@ To verify redundancy recovery under artificial packet loss:
 
 ---
 
-## License
+## 📄 License
 
 - LinkSteady source code is licensed under the [MIT License](LICENSE).
 - Windows runtime requires the official [Wintun](https://www.wintun.net/) DLL, which is distributed separately by WireGuard / Wintun under its own license and is not bundled in this repository.
